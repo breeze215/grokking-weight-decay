@@ -2,7 +2,7 @@
 
 NYU Tandon Deep Learning (Fall 2026), Project 3
 
-**Team:** Uvindu Salgado (uis202@nyu.edu) and Michael Wang (mzw2010@nyu.edu)
+**Team:** Uvindu Salgado (uis202@nyu.edu) and Michael Wang (mzw2010@nyu.edu). 
 Report: [`report/report.pdf`](report/report.pdf)
 
 A small transformer trained on a + b mod 113 memorizes its training pairs within a few hundred steps, then sits near
