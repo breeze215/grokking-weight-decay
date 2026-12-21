@@ -29,6 +29,7 @@
   Michael Wang \\ mzw2010 \\ \texttt{mzw2010@nyu.edu}
 }
 
+\frenchspacing
 \begin{document}
 \maketitle
 
@@ -384,8 +385,7 @@ for larger models or other tasks. We had only 3 to 5 seeds per setting, and the 
 which is why the power law fit in Section~4.4 cannot settle the question on its own. Every run had a step limit, so a
 few runs we count as not generalizing might have generalized with more time. When we held the norm fixed, we held the
 total norm of all the weights rather than each layer's, and we tried only a handful of values, so the edges of the
-working range (about 32 and 50) are rough. The theory we compare against assumes plain gradient descent, so our
-initial scale result goes against how it is usually applied to AdamW, not against the theorem itself. Finally, the
+working range (about 32 and 50) are rough. The theory we compare against assumes plain gradient descent, so our initial scale result goes against how it is usually applied to AdamW. Finally, the
 early warning did not work for multiplication or for a small initial scale.
 
 \paragraph{Lessons.} After round 1 we concluded that the norm did not matter, because rescaling the weights once
@@ -394,8 +394,7 @@ holding the norm fixed in round 2 changed our conclusion. We would now check tha
 reading anything into its result. Planning each round after looking at the previous one also helped: most of the
 results in Sections 4.3 and 4.4 come from rounds 2 and 3.
 
-\paragraph{Contributions.} Both authors contributed equally to this project. We did all of the work together, on the
-same computer: choosing the question, writing the code, designing and running the experiments, analyzing the results
+\paragraph{Contributions.} Both authors contributed equally to this project. We did all of the work together: choosing the question, writing the code, designing and running the experiments, analyzing the results
 and writing this report.
 
 \bibliographystyle{plainnat}
