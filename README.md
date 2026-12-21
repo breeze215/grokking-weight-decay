@@ -69,9 +69,7 @@ python experiments.py --root runs_new --round 1 --workers_per_gpu 2
 | Compute | Kaggle, two NVIDIA T4s and 4 CPUs (PyTorch 2.11, CUDA 13.0), two runs at a time on each GPU; 19.0 run hours in total |
 
 **Evaluation.** Test accuracy is measured on the 70% of pairs the model never trains on. We use no separate
-validation set because we don't tune or select anything: every setting was fixed before its round ran, and we report
-every run.
-
+validation set because we don't tune or select anything: every setting was fixed before its round ran.
 ## Experiments
 
 | Round | Group | Runs | What changes |
