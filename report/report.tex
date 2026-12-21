@@ -47,9 +47,10 @@ even fit its training data, at 60 or above it memorized and never generalized, a
 generalized at norms between 33 and 53. This suggests the delay is mostly the time training takes to bring the norm into that range. That
 time does not depend on the shrinking rate alone: at the same learning rate times weight decay, the run with the larger
 learning rate was faster in 88 of 119 comparisons ($p = 0.004$), and a larger initial weight scale made the delay
-shorter, not longer as theory for simpler networks predicts. Finally, the share of the embedding held by its 10
-largest Fourier frequencies, computed from the weights alone, passed 0.5 before test accuracy reached 99\% in 73 of 74
-plain runs that generalized.
+shorter, not longer as theory for simpler networks predicts. Finally, we looked for a sign in the weights that the model is
+about to generalize, one that needs no test data. A simple measure of how concentrated the embedding is in a few
+Fourier frequencies gave that sign before test accuracy reached 99\% in 73 of 74 ordinary
+addition runs, a median of 1,900 steps ahead.
 \end{abstract}
 
 \section{Introduction}
@@ -86,9 +87,10 @@ We ran 162 training runs in three rounds, each round designed after looking at t
   memorizes and stays there.
   \item \textbf{Learning rate and initial scale.} At the same $\eta\lambda$, the larger learning rate
   was faster in 88 of 119 pairs of runs ($p = 0.004$), and a larger initial scale roughly halved the delay.
-  \item \textbf{An early warning.} The Fourier share of the embedding rises steadily during the wait and
-  passed 0.5 before test accuracy reached 99\% in 73 of 74 plain runs that generalized. It fails for multiplication and
-  for a small initial scale.
+  \item \textbf{An early warning.} During the wait, test accuracy gives no hint that the model is about to
+  generalize, but the embedding weights do. The share of the embedding held by its 10 strongest Fourier frequencies
+  rises steadily, and it passed 0.5 before test accuracy reached 99\% in 73 of 74 ordinary addition runs that generalized. This works
+  without any test data, but it fails for multiplication and for a small initial scale.
 \end{itemize}
 
 \section{Prior work}
@@ -105,15 +107,17 @@ homogeneous networks trained with gradient flow, large initialization and small 
 about $\log(\alpha)/\lambda$. \citet{varma2023efficiency} argue that weight decay favors the generalizing circuit
 because it reaches the same loss with a smaller norm. In the other direction, \citet{kumar2024lazy} show grokking
 without weight decay, driven by a transition from lazy to rich training, and \citet{thilak2022slingshot} tie grokking
-under adaptive optimizers to repeated spikes in the norm of the last layer. Our contribution is a controlled test of
-the weight decay explanation's predictions in a transformer trained with AdamW, a map of which held norms allow
-generalization in this model, and a test of an early warning that needs no test data.
+under adaptive optimizers to repeated spikes in the norm of the last layer. We test the predictions of the weight
+decay explanation directly in a transformer trained with AdamW. We also hold the weight norm fixed at several values,
+to find which sizes of weights still let this model generalize. Finally, we check whether the weights alone can show
+that the model is about to generalize, before test accuracy does.
 
 \section{Methodology}
 
 \subsection{Task, model and training}
-Each input is the three tokens $a$, $b$ and $=$, with $a, b \in \{0, \dots, 112\}$, and the model predicts
-$(a+b) \bmod 113$ at the last position (in a few runs, $a-b$ or $ab$). Of the $113^2 = 12{,}769$ pairs, a random 30\%
+Each input is three tokens: a number $a$, a number $b$ and an equals sign, with $a, b \in \{0, \dots, 112\}$.
+The model reads all three and gives its answer, $(a+b) \bmod 113$, at the equals sign. Most runs use addition; a few
+use subtraction, $(a-b) \bmod 113$, or multiplication, $ab \bmod 113$, instead. Of the $113^2 = 12{,}769$ pairs, a random 30\%
 (3,831) are for training and the other 8,938 for testing. The model follows \citet{nanda2023progress}: a one layer
 transformer \citep{vaswani2017attention} with width 128, 4 attention heads, an MLP of width 512 with ReLU, learned
 positional embeddings and no LayerNorm, for 226,688 parameters. We train it with full batch AdamW (betas 0.9 and 0.98,
@@ -129,12 +133,13 @@ the first logged step with at least 99\% test accuracy. A run that never reaches
 generalizing. For the Fourier measure, we take the embedding vectors of the 113 numbers, apply a discrete Fourier
 transform along the number dimension, and compute the share of the total power (leaving out the constant term) held by
 the 10 strongest of the 56 frequencies. A random embedding gives about 0.20, and the circuit that
-\citet{nanda2023progress} describe concentrates almost everything in a handful of frequencies. The measure needs only
-the weights.
+\citet{nanda2023progress} describe concentrates almost everything in a handful of frequencies. Because this measure
+needs only the weights, we use it to check whether the weights show that the model is about to generalize before test
+accuracy does (Section~\ref{sec:warning}).
 
-We use no validation set because we do not tune or select anything: every setting was fixed before its round ran, and
-we report every run. Test accuracy on the 70\% of pairs the model never trains on is the quantity we study, not a
-score we optimize.
+We did not use a validation set. We fixed every setting before running each round and we report every run, so
+nothing was tuned or picked based on the results. We use test accuracy, on the 70\% of pairs the model never trains
+on, only to see whether and when each run generalizes.
 
 \subsection{Experiments}
 \begin{itemize}
@@ -151,7 +156,8 @@ score we optimize.
   steps.
 \end{itemize}
 All runs ran on Kaggle with two NVIDIA T4 GPUs, two runs at a time on each, for 19.0 run hours in total.
-\texttt{experiments.py} in the repository lists every run's exact command.
+\texttt{experiments.py} in the repository lists every run's exact command. Below, \emph{plain runs} means runs
+with no intervention on weight decay or the norm.
 
 \section{Results}
 
@@ -246,18 +252,28 @@ cannot fit the training data; above about 50 it fits the training data but does 
 \end{figure}
 
 \subsection{Learning rate, weight decay and initial scale}
-If the delay were only the time weight decay needs to shrink the weights into that range, it would depend on $\eta$ and
-$\lambda$ only through $\eta\lambda$. Table~\ref{tab:grid} and Figure~\ref{fig:grid} show that both matter a great
-deal: at $\eta = 10^{-3}$ the median goes from 49,400 steps at $\lambda = 0.3$ to 4,100 at $\lambda = 3$, and at
-$\lambda = 1$ from 95,700 at $\eta = 3\times10^{-4}$ to 1,400 at $\eta = 5\times10^{-3}$. To test the product directly,
-we compared runs in groups with about the same product (cells on the same diagonal of Table~\ref{tab:grid}). Across the
-119 pairs of runs with different learning rates in the same group, the larger learning rate was faster in 88 and slower
-in 31, counting runs that did not generalize as slowest. Shuffling the steps within each group gives a result this
-lopsided with probability 0.004. A fit of $\log(\text{median steps})$ on $\log\eta$ and $\log\lambda$ over the 13 cells
-where more than half the seeds generalized gives exponents of $-1.48$ for $\eta$ and $-0.98$ for $\lambda$. The seeds
-vary a lot (for example 2,600, 20,200 and 92,600 steps in one cell), so the 95\% interval for the difference of the
-exponents, from resampling seeds within cells \citep{efron1993bootstrap}, is $-0.87$ to $0.19$ and does not exclude
-zero by itself. The paired comparison is the stronger evidence.
+Table~\ref{tab:grid} and Figure~\ref{fig:grid} show that both the learning rate and the weight decay change the
+delay a great deal. At $\eta = 10^{-3}$, the median goes from 49,400 steps at $\lambda = 0.3$ to 4,100 at
+$\lambda = 3$. At $\lambda = 1$, it goes from 95,700 steps at $\eta = 3\times10^{-4}$ to 1,400 at
+$\eta = 5\times10^{-3}$.
+
+At every step, AdamW's weight decay removes a fraction $\eta\lambda$ of every weight. So if the delay were only the time weight
+decay needs to shrink the weights, two runs with the same product $\eta\lambda$ should take about as long, whatever
+their learning rate. To check this, we took the three diagonals of Table~\ref{tab:grid}, where the product is about
+$3\times10^{-4}$, $10^{-3}$ and $3\times10^{-3}$. For example, $\eta = 10^{-3}$ with $\lambda = 1$ and
+$\eta = 3\times10^{-3}$ with $\lambda = 0.3$ both have a product of about $10^{-3}$. Within each diagonal, we compared
+every run with every run at a different learning rate, 119 pairs in all, and counted a run that never generalized as
+the slowest. If only the product mattered, the run with the larger learning rate should be faster in about half of
+the pairs. It was faster in 88 of the 119. When we randomly shuffled the steps among the runs of each diagonal, a
+split this uneven came up only 0.4\% of the time ($p = 0.004$).
+
+We also tried to measure the effect of each setting separately, by fitting a power law to the 13 medians in
+Table~\ref{tab:grid}. The fit gives a delay roughly proportional to $\eta^{-1.5}\lambda^{-1}$: tripling the learning
+rate cuts the delay by about 5 times, and tripling the weight decay cuts it by about 3 times. If only the product
+mattered, the two powers would be equal. However, the seeds vary so much (one cell has runs at 2,600, 20,200 and 92,600
+steps) that the fit alone cannot rule that out. Resampling the seeds \citep{efron1993bootstrap} gives a 95\% interval of
+$-0.87$ to $0.19$ for the difference between the two powers, which includes zero. So the pairwise comparison above is
+our main evidence that the learning rate matters beyond the product.
 
 \begin{table}[h]
 \centering\small
@@ -291,8 +307,8 @@ The initial scale goes against the prediction (Figure~\ref{fig:other}). The medi
 scale 0.5, 16,300 at 1, 8,000 at 2 and 8,300 at 4. The runs at scale 4 start with a norm of 93, four times the
 baseline's 23, yet by step 3,000 every run at scales 1, 2 and 4 had a norm of 51 to 58. We think AdamW is the reason:
 its updates have about the same size whatever the size of the weights, and its decay removes a fixed fraction of every
-weight, so a large start is forgotten within a few thousand steps. The theory assumes gradient descent, where this is
-not so. Our runs do not separate these effects, so this explanation is a guess. More training data and a wider model
+weight, so a large start is forgotten within a few thousand steps. The theory assumes plain gradient descent, which
+works differently. We have not checked this explanation, for example by repeating these runs with gradient descent. More training data and a wider model
 also shortened the delay a lot: at 20\% of the pairs no run generalized, and at 50\% the median was 600 steps.
 
 \begin{figure}[h]
@@ -304,14 +320,21 @@ and width change. The baseline is fraction 0.3, scale 1 and width 128. Open circ
 \end{figure}
 
 \subsection{An early warning from the weights}
+\label{sec:warning}
+During the wait, training accuracy is already 100\% and test accuracy stays near chance, so neither curve shows that
+the model is about to generalize. Without test data there would be no way to tell. We asked whether the weights
+themselves show it coming. We use the Fourier share from Section~3.2 and treat it passing 0.5 as a warning that the
+model will soon generalize. We then check how often the warning comes before test accuracy reaches 99\%, and how far
+ahead.
+
 Among the 96 plain runs on addition, the Fourier share passed 0.5 before test accuracy reached 99\% in 73 of the 74
 that generalized, a median of 1,900 steps earlier (30\% of the time the run took), and the logarithms of the two steps
 have correlation 0.90 (Figure~\ref{fig:fourier}). Of the 22 runs that did not generalize, 21 never passed 0.48; the
 exception reached 0.63 while its test accuracy was already at 33\%, so it was likely about to generalize when it hit
-the step limit. Test accuracy passing 10\% gives a warning a bit earlier, a median of 2,800 steps ahead, but it needs
-labeled test data.
+the step limit. Watching test accuracy itself gives a slightly earlier warning: it passes 10\% a median of 2,800 steps
+before it reaches 99\%. But that needs test data, and the Fourier share does not.
 
-The measure has two clear failures. All three runs at initial scale 0.5 passed 0.5 by step 1,000 but generalized only
+The warning fails in two cases. All three runs at initial scale 0.5 passed 0.5 by step 1,000 but generalized only
 between steps 10,700 and 22,900. We are not sure why. One possibility is that a smaller start leaves less random
 structure in the embedding, so a little learned structure is enough to raise the share.
 And the three multiplication runs generalized while the share never went above 0.24. This is probably because
@@ -345,18 +368,25 @@ a range of roughly 32 to 50 removes the delay, without any weight decay, on thre
 because it is what brings the norm into that range in ordinary training, and plain runs generalize once they are
 there. But the time it takes is not a simple function of the shrinking rate. The learning rate matters beyond
 $\eta\lambda$, a larger initial scale speeds things up, and a one time push into the range is undone because the
-memorizing model has a norm it returns to. One reading that fits our results is that the memorizing solution sits at a norm where the gradient and weight
-decay balance, and the delay is the time the generalizing circuit, which the Fourier share tracks, needs to grow
-enough to take over at a lower norm. We did not test this directly. This agrees with \citet{liu2023omnigrok}, whose
-norm constraint we reproduce in this model, and suggests that the timing law of \citet{lyu2024dichotomy} does not carry
-over to a transformer trained with AdamW.
+memorizing model has a norm it returns to. Here is one picture that fits our results, though we did not test it directly. After the model memorizes, the
+training loss pushes the weights to grow and weight decay pulls them back, and the two settle at a norm of about 45 to
+60, too large to generalize. Meanwhile, the Fourier structure that the generalizing solution uses keeps growing slowly
+(Figure~\ref{fig:baseline}, right). Once it is strong enough, the model can fit the training data with smaller
+weights, weight decay pulls the norm down into the working range, and test accuracy jumps. In this picture, the delay
+is mostly the time that structure takes to grow.
 
-\paragraph{Limitations.} We studied one architecture at modest sizes, mostly on one task. Seeds vary a lot, and we
-had 3 to 5 per setting, which is why the fitted exponents alone are inconclusive. Step limits mean some runs counted as
-not generalizing might have generalized later. We held the total norm of all weights, not the norm of each layer, and
-we tested only a few values, so the edges of the working range are rough. The initial scale result disagrees with how
-the theory is usually applied, not with the theorem itself, which assumes gradient descent. The Fourier warning does
-not work for multiplication or for a small initial scale.
+Our norm results agree with \citet{liu2023omnigrok}: holding the norm fixed removes the delay in this model too. Our
+learning rate and initial scale results suggest that the timing law of \citet{lyu2024dichotomy} does not carry over to a
+transformer trained with AdamW.
+
+\paragraph{Limitations.} All our results come from one small model trained mostly on addition, so they may not hold
+for larger models or other tasks. We had only 3 to 5 seeds per setting, and the delay varies a lot between seeds,
+which is why the power law fit in Section~4.4 cannot settle the question on its own. Every run had a step limit, so a
+few runs we count as not generalizing might have generalized with more time. When we held the norm fixed, we held the
+total norm of all the weights rather than each layer's, and we tried only a handful of values, so the edges of the
+working range (about 32 and 50) are rough. The theory we compare against assumes plain gradient descent, so our
+initial scale result goes against how it is usually applied to AdamW, not against the theorem itself. Finally, the
+early warning did not work for multiplication or for a small initial scale.
 
 \paragraph{Lessons.} After round 1 we concluded that the norm did not matter, because rescaling the weights once
 had no effect. We only saw that the model had undone the rescaling when we plotted the norm right after it, and
@@ -364,7 +394,7 @@ holding the norm fixed in round 2 changed our conclusion. We would now check tha
 reading anything into its result. Planning each round after looking at the previous one also helped: most of the
 results in Sections 4.3 and 4.4 come from rounds 2 and 3.
 
-\paragraph{Contributions.} Both authors contributed equally to this project. We did all of the work together, at the
+\paragraph{Contributions.} Both authors contributed equally to this project. We did all of the work together, on the
 same computer: choosing the question, writing the code, designing and running the experiments, analyzing the results
 and writing this report.
 
