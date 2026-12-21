@@ -327,8 +327,10 @@ print(NAT[drops > 0].config.value_counts().to_dict())
 
 md("""
 ## 10. Reproducibility
-`extra/cpu_check/log.json` is the baseline, seed 0, run on a CPU with the same code. The learning rate 3e-4 runs at
-weight decay 1 and 3 ran twice on the GPUs with the same seeds (60,000 and 150,000 step limits).
+To see how much the exact step of generalizing can move, we ran the baseline (seed 0) a second time on a CPU, with
+the same code. Its log is in `extra/cpu_check/log.json`. We also have two GPU runs of each seed at learning rate 3e-4
+with weight decay 1 and 3: the first in round 1 with a 60,000 step limit, and the second in round 2 with a 150,000
+step limit. Below we compare the two runs in each case.
 """)
 code(r"""
 c = json.load(open('extra/cpu_check/log.json')); g0 = L['grid/lr0.001_wd1_s0']
@@ -342,7 +344,7 @@ for wd in [1, 3]:
 md("## 11. Every run")
 code(r"""
 print(R[['run', 'memorize', 'grok', 'delay', 'norm_at_grok', 'final_train', 'final_test', 'fourier_end', 'seconds']].to_string(index=False))
-print(f"\ntotal GPU time: {R.seconds.sum() / 3600:.1f} run hours on Kaggle T4s, two runs at a time on each of two GPUs")
+print(f"\ntotal GPU time: {R.seconds.sum() / 3600:.1f} run hours on Kaggle, which gives two T4 GPUs; we ran two runs on each GPU at the same time, so four ran at once")
 """)
 
 nbf.write(nb, 'results.ipynb'); print('wrote results.ipynb')

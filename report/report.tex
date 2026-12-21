@@ -156,7 +156,8 @@ on, only to see whether and when each run generalizes.
   step 1,500, without weight decay; the held norm on subtraction and multiplication; and subtraction run to 100,000
   steps.
 \end{itemize}
-All runs ran on Kaggle with two NVIDIA T4 GPUs, two runs at a time on each, for 19.0 run hours in total.
+We ran everything on Kaggle, which gives two NVIDIA T4 GPUs. We ran two runs on each GPU at the same time, so four
+ran at once, for 19.0 run hours in total.
 \texttt{experiments.py} in the repository lists every run's exact command. Below, \emph{plain runs} means runs
 with no intervention on weight decay or the norm.
 

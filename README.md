@@ -66,7 +66,7 @@ python experiments.py --root runs_new --round 1 --workers_per_gpu 2
 | Training | full batch AdamW, learning rate 1e-3, weight decay 1, betas 0.9 and 0.98, 10 warmup steps |
 | Steps | 20,000 to 150,000 depending on the experiment; a run stops 2,000 steps after reaching 99% test accuracy |
 | Seeds | 0, 1 and 2 for every setting (0 to 4 for the main grid cells); the seed sets both the initialization and the train/test split |
-| Compute | Kaggle, two NVIDIA T4s and 4 CPUs (PyTorch 2.11, CUDA 13.0), two runs at a time on each GPU; 19.0 run hours in total |
+| Compute | Kaggle, two NVIDIA T4s and 4 CPUs (PyTorch 2.11, CUDA 13.0), two runs on each GPU at the same time (four at once); 19.0 run hours in total |
 
 **Evaluation.** Test accuracy is measured on the 70% of pairs the model never trains on. We use no separate
 validation set because we don't tune or select anything: every setting was fixed before its round ran.
