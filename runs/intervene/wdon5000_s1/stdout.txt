@@ -1,0 +1,1 @@
+runs/intervene/wdon5000_s1: memorized at 200, generalized at 16500, final train 1.000 test 0.999, norm 35.8, 331.8s

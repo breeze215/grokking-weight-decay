@@ -1,0 +1,1 @@
+runs/fixnorm/fix0_wd0_n32_s1: memorized at None, generalized at None, final train 0.707 test 0.628, norm 32.0, 407.3s

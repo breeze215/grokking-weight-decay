@@ -1,0 +1,1 @@
+runs/ops/mul_s1: memorized at 300, generalized at 12300, final train 1.000 test 0.995, norm 31.2, 294.9s

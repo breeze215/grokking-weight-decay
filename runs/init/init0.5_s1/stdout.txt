@@ -1,0 +1,1 @@
+runs/init/init0.5_s1: memorized at 500, generalized at 10700, final train 0.883 test 0.850, norm 38.1, 223.2s

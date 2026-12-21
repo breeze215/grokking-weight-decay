@@ -1,0 +1,1 @@
+runs/intervene/rescale1500_s1: memorized at 200, generalized at 9000, final train 1.000 test 1.000, norm 36.5, 201.1s

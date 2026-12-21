@@ -1,0 +1,1 @@
+runs/fixnorm/fix1500_wdoff_n32_s0: memorized at 200, generalized at None, final train 0.997 test 0.983, norm 32.0, 407.2s

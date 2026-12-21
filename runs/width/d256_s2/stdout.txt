@@ -1,0 +1,1 @@
+runs/width/d256_s2: memorized at 200, generalized at 8700, final train 1.000 test 1.000, norm 41.5, 486.9s

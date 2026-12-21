@@ -1,0 +1,1 @@
+runs/intervene/wdoff1000_s1: memorized at 200, generalized at None, final train 1.000 test 0.023, norm 80.8, 725.7s

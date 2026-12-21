@@ -1,0 +1,1 @@
+runs/width/d64_s2: memorized at 600, generalized at None, final train 1.000 test 0.028, norm 50.0, 421.9s

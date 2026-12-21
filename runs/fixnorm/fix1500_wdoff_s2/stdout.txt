@@ -1,0 +1,1 @@
+runs/fixnorm/fix1500_wdoff_s2: memorized at 300, generalized at 2100, final train 1.000 test 1.000, norm 39.8, 66.4s

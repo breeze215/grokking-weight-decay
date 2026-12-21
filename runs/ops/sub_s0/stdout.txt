@@ -1,0 +1,1 @@
+runs/ops/sub_s0: memorized at 300, generalized at None, final train 1.000 test 0.002, norm 57.2, 657.8s

@@ -1,0 +1,1 @@
+runs/frac/frac0.2_s2: memorized at 200, generalized at None, final train 1.000 test 0.009, norm 55.7, 466.3s

@@ -1,0 +1,1 @@
+runs/grid/lr0.005_wd1_s1: memorized at 100, generalized at 1400, final train 1.000 test 1.000, norm 35.6, 69.9s

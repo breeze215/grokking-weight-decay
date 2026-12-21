@@ -1,0 +1,1 @@
+runs/fixnorm/fix0_wd0_n80_s2: memorized at 400, generalized at None, final train 1.000 test 0.061, norm 80.0, 417.0s

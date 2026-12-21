@@ -1,0 +1,1 @@
+runs/fixnorm/fix1500_s0: memorized at 200, generalized at 2300, final train 1.000 test 1.000, norm 39.8, 89.5s

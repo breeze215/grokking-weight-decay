@@ -1,0 +1,1 @@
+runs/fixnorm/fix0_wd0_n15_s2: memorized at None, generalized at None, final train 0.111 test 0.077, norm 15.0, 430.0s

@@ -1,0 +1,1 @@
+runs/long/lr0.0003_wd1_s0: memorized at 600, generalized at None, final train 1.000 test 0.024, norm 53.3, 2986.7s
